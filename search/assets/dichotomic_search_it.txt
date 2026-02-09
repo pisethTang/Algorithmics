@@ -1,0 +1,10 @@
+def iterative_dichotomic_with_comps(arr, key):
+    begin, end = 0, len(arr)
+    comps = 0
+    while begin < end:
+        mid = (begin + end)//2
+        comps += 1
+        if arr[mid] == key: return mid, comps 
+        elif arr[mid]  > key: end = mid 
+        else: begin = mid + 1
+    return None, comps # key wasn't found.

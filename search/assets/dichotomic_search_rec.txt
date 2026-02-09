@@ -1,0 +1,14 @@
+def dichotomic_search_position_with_bounds(t, x, begin, end):
+    if end - begin == 1:  # base case
+        if x == t[begin]:
+            return begin
+        return None
+    # general case
+    middle = (begin + end) // 2
+    if x == t[middle]:  # exact position found!
+        return middle
+    if x < t[middle]:  # on the left...
+        return dichotomic_search_position_with_bounds(t, x, begin, middle)
+    return dichotomic_search_position_with_bounds(t, x, middle, end)
+def dichotomic_search_position(a, e):
+    return dichotomic_search_position_with_bounds(a, e, 0, len(a))

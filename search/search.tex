@@ -1,0 +1,334 @@
+\documentclass[a4paper]{article}
+
+% \usepackage[spanish]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[table,xcdraw]{xcolor}  % Load xcolor FIRST with all options to avoid conflicts
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{graphicx}
+% \usepackage[colorinlistoftodos]{todonotes}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning}
+\usepackage{listings}
+\usepackage{hyperref}
+\usepackage[most]{tcolorbox}  % Load the tcolorbox package
+\usepackage{multicol}
+\usepackage{longtable}
+\usepackage{float}
+\usepackage{algpseudocode}
+
+% Create custom algorithm float environment using the float package
+\newfloat{algorithm}{tbp}{loa}
+\floatname{algorithm}{Algorithm}
+\providecommand{\algorithmname}{Algorithm}
+
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{backcolour},   
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{magenta},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,         
+    breaklines=true,                 
+    captionpos=b,                    
+    keepspaces=true,                 
+    numbers=left,                    
+    numbersep=5pt,                  
+    showspaces=false,                
+    showstringspaces=false,
+    showtabs=false,                  
+    tabsize=2
+}
+
+\lstset{style=mystyle}
+
+\title{Classical Searching Algorithms and Correctness}
+
+\author{Piseth Tang}
+
+% \date{August 10 2024}
+\date{September 29 2024}
+
+\begin{document}
+\maketitle
+
+\section{Introduction}
+We begin with the definition of our problem, in particular, the searching problem which can be stated as follows: \\ 
+
+
+\begin{tcolorbox}[colback=gray!10, colframe=gray!80!black, title=Searching Problem Definition]
+    % Given an array \(A\) of size \(n\) whose elements belong to a totally ordered set, and a target element \(x\), the goal of a searching algorithm is to find the position \(i\) such that \(A[i] = x\), or determine that \(x\) is not present in the array.
+    \textbf{Input:} A sequence \footnote{In this case, sequence refers to the one in mathematics, therefore there is an ordering, from $\mathbb{N}$ imposed on the array which stores the sequence itself. To put it simply, any elements can be unambiguously compared.} of $n$ numbers $(a_0, a_1, ..., a_{n-1})$ stored in an  array and a key $x$. \newline 
+    \textbf{Output:} An index $i$ such that $x = A[i]$ or the special value $None$ or ($NIL$ in other languages) if $x$ does not appear in A.
+
+\end{tcolorbox}
+
+\section{Intuition behind each algorithm}
+
+\subsection{Naïve Linear Search}
+The simplest search algorithm is the \textbf{Naïve Linear Search}. In this algorithm, we start from the beginning of the array and examine each element one by one. If an element matches the target, we return the index. Otherwise, if we reach the end of the array without finding the target, we conclude that the element is not present. The search continues linearly through the array.
+
+\textbf{Example:} Consider the array \( A = [5, 12, 9, 3, 21, 4] \) and the target \( x = 9 \). The algorithm proceeds as follows:
+\begin{itemize}
+    \item Compare 5 with 9 $\rightarrow$ no match.
+    \item Compare 12 with 9 $\rightarrow$ no match.
+    \item Compare 9 with 9 $\rightarrow$ match found at index 2.
+\end{itemize}
+
+\subsection{Dichotomic Binary Search (Recursive)}
+The \textbf{Binary Search (Recursive)} algorithm works on sorted arrays. It repeatedly divides the search interval in half. If the target value is less than the middle element of the array, the search continues in the left half, otherwise in the right half. The process is repeated recursively until the element is found or the interval is empty.
+
+\textbf{Example:} Consider the sorted array \( A = [1, 3, 7, 9, 15, 20, 25] \) and the target \( x = 15 \):
+\begin{itemize}
+    \item Initial array: middle element is 9.
+    \item \( 15 > 9 \), so search continues in the right half: \( [15, 20, 25] \).
+    \item Middle element is 20.
+    \item \( 15 < 20 \), so search continues in the left half: \( [15] \).
+    \item \( 15 = 15 \), element found.
+\end{itemize}
+
+\subsection{Dichotomic Binary Search (Iterative)}
+The \textbf{Binary Search (Iterative)} follows the same principle as the recursive version but avoids recursion by using a loop. It uses two pointers, \( \text{low} \) and \( \text{high} \), to represent the current search range. The search interval is halved until the target is found or the interval becomes empty.
+
+\textbf{Example:} Consider the same sorted array \( A = [1, 3, 7, 9, 15, 20, 25] \) and the target \( x = 15 \):
+\begin{itemize}
+    \item Start with \( \text{low} = 0 \) and \( \text{high} = 6 \), middle element is 9.
+    \item \( 15 > 9 \), so update \( \text{low} \) to 4.
+    \item Middle element is 20.
+    \item \( 15 < 20 \), so update \( \text{high} \) to 4.
+    \item Middle element is 15, element found.
+\end{itemize}
+
+\section{Implementation for each algorithm}
+\subsection{Naïve Search}
+
+\lstinputlisting[language=Python, caption= Naïve Linear Search]{assets/naive_search.txt}
+
+\lstinputlisting[language=Python, caption= Dichotomic Binary Search (Recursive)]{assets/dichotomic_search_rec.txt}
+
+\lstinputlisting[language=Python, caption= Dichotomic Binary Search (Iterative)]{assets/dichotomic_search_it.txt}
+
+\noindent Just like any diligent students, we have also tested the above implementations. We test their consistency over $N$ sorted arrays $\{A_{1 \leq s \leq N}\}, \forall s \in [1,N], \text{card}\left(A_k\right) = s.$ For each $A_k,$ we tested consistency for all integer values in $[A_k[0]-1, A_k[-1] + 1]$. Note that the notation $A[-1]$ denotes the last element in an array in \textit{Python.} The reader can verify access the entire codes here \cite{github}.
+
+\section{Result}
+As expected, the naïve linear search cannot measure up to its more efficient divide and occur variants. Right from the onset, Dichotomic search algorithms make less number of comparisons and as the size of the array grows, the gap widens exponentially! 
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{Screenshot 2024-09-29 191343.png}
+    \caption{Average Number of Time}
+    \label{fig:enter-label}
+\end{figure}
+
+\noindent
+However, we did not include this here, but one could ask how much space does each algorithm require to execute from start to finish? Then, this is when stack-based recursive algorithm like our Dichotomic recursive variant may fall short. Then, we could say, "Does that mean our Dichotomic iterative algorithm works best in \textbf{all cases}?", not exactly. It depends on the application, and when it comes to theoretical analysis like this one that we are carrying out, we can only go so far as to provide the results, but the solution will depend on the application or problem at hand. For instance, suppose we are working on a database that entails a lot of search queries and that such operation will happen \textbf{frequently} throughout the day, then it'd be wise to employ the iterative Dichotomic approach, as more searches will smooth out the initial caveats of sorting. However, if the opposite is true about our database, then it would be wise to stick with the linear search algorithm. 
+\newline 
+\noindent 
+Having said all of that, we will dive into the \textit{correctness} of each algorithm. 
+\vspace{-10pt}
+\section{Correctness using invariant theory}
+A \textbf{loop invariant} \cite{loop} is a formalism used to prove the correctness of algorithms involving loops. More concretely, it is a property of a program; or in logic, a statement, that holds true before and after each iteration of a loop. 
+\\ 
+\noindent 
+Typically, a proof of correctness using a loop invariant requires us to define  three steps:
+\begin{enumerate}
+    \item \textbf{Initialization}: Show that the invariant is true before the first iteration of the loop.
+    \item \textbf{Maintenance}: Prove that if the invariant holds before an iteration of the loop, it remains true before the next iteration.
+    \item \textbf{Termination}: Show that when the loop terminates, the invariant (along with the loop's exit condition) implies that the algorithm has correctly solved the problem.
+\end{enumerate}
+\noindent 
+A perceptive math student would be able to tell that a a loop-invariant proof bears similarity to another kind of proof called "Mathematical Induction" \cite{induction}. Loop invariants are commonly used in the correctness proofs of iterative algorithms, but can also be applied to recursive algorithms by considering each recursive call as a loop-like step (in fact, every recursive program can be converted to to an iterative one given sufficient amount of memory - that is to say it is theoretically possible but not always practically since unbounded memory is a talltale\footnote{Those who are interested may have a look at [\cite{so}, \cite{mit}]}). For recursive algorithms, we use a variant of the loop invariant called a \textbf{recursion invariant}, which must hold at every recursive call and termination. For further reading on loop invariants and their application in algorithm analysis, see [\cite{clrs}, \cite{adm}, \cite{cmu}].
+\newline \break 
+\noindent
+For the proofs below, we will use natural language to get the ideas across. In most cases, one will see mathematical symbols such as $\forall, \in, \notin, \text{etc.}$ being used for efficiency. We will avoid that in this document as this is geared towards the general audience. Before we state the invariant (the statement that we want to prove), we will present the algorithm again in pseudocode so that the readers could see and verify why each proof makes sense.
+
+% \section{Correctness of Linear Search using Loop Invariant}
+
+% \subsection{}
+% The linear search algorithm scans through the elements of an array \(A\) one by one to find a target element \(x\). If \(x\) is found, the algorithm returns its index; otherwise, it returns \texttt{None}.
+
+\subsection{\texorpdfstring{\underline{Linear Search's Correctness}}{Linear Search's Correctness}}
+
+% Linear Search
+\begin{algorithm}
+\caption{Naïve Search}\label{alg:linear_search}
+\begin{algorithmic}[1]
+\Function{Naïve-Search}{$A, n, x$}
+    \For{$i = 0$ to $n-1$}
+        \If{$A[i] = x$}
+            \State \Return $i$ \Comment{Element found at index $i$}
+        \EndIf
+    \EndFor
+    \State \Return $\text{None}$ \Comment{Element not found}
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+We define the following loop invariant for linear search:
+\begin{tcolorbox}[colback=gray!10, colframe=gray!80!black, title=Linear Search Loop Invariant]
+At the start of the \(i\)-th iteration of the loop, the subarray \(A[0, \dots, i-1]\) does not contain the target element \(x\).
+\end{tcolorbox}
+
+\noindent 
+\begin{proof} 
+
+\textbf{Initialization}: Before the first iteration (when \(i = 0\)), no elements have been checked, so the subarray \(A[0, \dots, i-1]\) is empty. Therefore, the invariant holds trivially.
+
+\noindent 
+\textbf{Maintenance}: At the start of the \(i\)-th iteration, assume that \(x\) is not present in the subarray \(A[0, \dots, i-1]\). The algorithm compares \(A[i]\) with \(x\):
+\begin{itemize}
+    \item If \(A[i] \neq x\), then our assumption holds, that is, the sub-array $A[0,...,i-1]$ does not contain $x$, an now with the addition that $A[i] \neq x$ tells us that $A[1,...,i]$ does not contain $x$, which exactly implies to us that at the start of the $(i+1)\-th$ iteration, such a condition holds.
+    \item If \(A[i] = x\), the algorithm terminates,as line $4$ is executed and the index of \(x\) is returned.
+\end{itemize}
+\noindent 
+\textbf{Termination}: The loop terminates for two reasons:
+\begin{enumerate}
+    \item When $A[i] = v$ (line $4$ is executed.)
+    \item When we are at the last test of the for loop, that is at the beginning of the $i = n$th iteration (in line $2$ right before we jump out of the loop, it should be noted that the body of the loop \textbf{will not be} executed at this iteration.) Now at this line, the invariant holds as the sub-array $A[0,...,n-1]$ (the entire array, in fact) does not contain the target $x$ and the \texttt{None} value is returned, as desired. 
+\end{enumerate}
+% use mathaccent  environment 
+Thus in both cases, $\text{Naïve-Search}(A,n,x)$ terminates.
+\end{proof}
+
+\newpage
+\subsection{Iterative Dichotomic Search's Correctness}
+% For recursive binary search, the concept of loop invariants can be applied using recursion invariants. The same invariant used for the iterative version applies here:
+% \vspace{-1pt}
+\begin{algorithm}
+\caption{Binary Search (Iterative)}\label{alg:binary_search_iterative}
+\begin{algorithmic}[1]
+\Function{BinarySearchIterative}{$A, n, x$}
+    \State $low \gets 1$
+    \State $high \gets n$
+    \While{$low \leq high$}
+        \State $mid \gets \lfloor (low + high) / 2 \rfloor$
+        \If{$A[mid] = x$}
+            \State \Return $mid$ \Comment{Element found at index $mid$}
+        \ElsIf{$A[mid] < x$}
+            \State $low \gets mid + 1$
+        \Else
+            \State $high \gets mid - 1$
+        \EndIf
+    \EndWhile
+    \State \Return $-1$ \Comment{Element not found}
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+\begin{tcolorbox}[colback=gray!10, colframe=gray!80!black, title=Binary Search Loop Invariant]
+At the start of each iteration of the loop, the target element \(x\) is contained within the subarray \(A[\text{low}, \dots, \text{high}]\).
+\end{tcolorbox}
+
+% \vspace{10cm}
+\begin{proof}
+    
+\textbf{Initialization}: Initially, \(\text{low} = 0\) and \(\text{high} = n-1\), so the subarray is \(A[0, \dots, n-1]\), which is the entire array. Since \(x\) is either in the array or not, the invariant holds.
+
+\noindent 
+\textbf{Maintenance}: On each iteration, the algorithm checks the middle element \(A[\text{mid}]\):
+\begin{itemize}
+    \item If \(A[\text{mid}] = x\), the algorithm terminates, and the search is successful.
+    \item If \(A[\text{mid}] > x\), the search continues in the left subarray \(A[\text{low}, \dots, \text{mid}-1]\), preserving the invariant.
+    \item If \(A[\text{mid}] < x\), the search continues in the right subarray \(A[\text{mid}+1, \dots, \text{high}]\), preserving the invariant.
+\end{itemize}
+\noindent 
+\textbf{Termination}: The loop terminates when \(\text{low} > \text{high}\), meaning that the search range is empty. By the invariant, \(x\) is not present in the array, and the algorithm returns \texttt{None}.
+\end{proof}
+
+\subsection{Recursive Dichotomic Search's Correctness}
+\begin{algorithm}
+\caption{Binary Search (Recursive)}\label{alg:binary_search_recursive}
+\begin{algorithmic}[1]
+\Function{BinarySearchRecursive}{$A, low, high, x$}
+    \If{$low > high$}
+        \State \Return $-1$ \Comment{Element not found}
+    \EndIf
+    \State $mid \gets \lfloor (low + high) / 2 \rfloor$
+    \If{$A[mid] = x$}
+        \State \Return $mid$ \Comment{Element found at index $mid$}
+    \ElsIf{$A[mid] < x$}
+        \State \Return \Call{BinarySearchRecursive}{$A, mid+1, high, x$}
+    \Else
+        \State \Return \Call{BinarySearchRecursive}{$A, low, mid-1, x$}
+    \EndIf
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+For recursive binary search, the concept of loop invariants can be applied using recursion invariants. The same invariant used for the iterative version applies here:
+\begin{tcolorbox}[colback=gray!10, colframe=gray!80!black, title=Binary Search Recursion Invariant]
+At the start of each recursive call, the target element \(x\) is contained within the subarray \(A[\text{low}, \dots, \text{high}]\).
+\end{tcolorbox}
+
+\noindent 
+\begin{proof}
+    
+\textbf{Initialization}: At the first recursive call, the sub-array is \(A[0, \dots, n-1]\), which is the entire array, so the invariant holds.
+
+\noindent 
+\textbf{Maintenance}: At each recursive call, the algorithm divides the sub-array and makes a recursive call to either the left or right half:
+\begin{itemize}
+    \item If \(A[\text{mid}] = x\), the search is successful, and the recursion ends.
+    \item If \(A[\text{mid}] > x\), the algorithm recurses on \(A[\text{low}, \dots, \text{mid}-1]\).
+    \item If \(A[\text{mid}] < x\), the algorithm recurses on \(A[\text{mid}+1, \dots, \text{high}]\).
+\end{itemize}
+The recursion invariant is maintained as long as the algorithm continues the search in the correct half.
+
+\noindent 
+\textbf{Termination}: The recursion ends when the sub-array is empty (\(\text{low} > \text{high}\)), meaning that \(x\) is not present, and the algorithm returns \texttt{None}.
+
+\end{proof}
+
+
+\section{Summary}
+We summarize each of the searching algorithm listed above with its time complexity into a compact table below:
+\begin{center}
+\begin{longtable}{|c|c|c|c|}
+\hline
+\rowcolor{gray!30} \textbf{Algorithm} & \textbf{Best Case} & \textbf{Worst Case} & \textbf{Average Case} \\
+\hline
+\textbf{Naïve Linear Search} & \( O(1) \) & \( O(n) \) & \( O(n) \) \\
+\hline
+\textbf{Binary Search (Recursive)} & \( O(1) \) & \( O(\log n) \) & \( O(\log n) \) \\
+\hline
+\textbf{Binary Search (Iterative)} & \( O(1) \) & \( O(\log n) \) & \( O(\log n) \) \\
+\hline
+\end{longtable}
+\end{center}
+
+% \section{Reference}
+% \newpage 
+\begin{thebibliography}{9}
+    \bibitem{github} \textcolor{blue}{\href{https://github.com/pisethTang/RUPP-Summer-Course/blob/tp3/test_search.ipynb}{Link}} to the code base.
+    % \bibitem{CLRS1} Thomas H. Cormen, Charles E. Leiserson, Ronald L. Rivest, and Clifford Stein. \textit{Introduction to Algorithms}. 4th edition. MIT Press, 2022. Chapter 5: Probabilistic Algorithms.
+    \bibitem{so} This \textcolor{blue}{\href{https://cs.stackexchange.com/questions/67897/iteration-can-replace-recursion}{cs thread}} contains helpful discussions on the topic of recursion and iteration.
+    \bibitem{mit} This \textcolor{blue}{\href{https://web.mit.edu/6.102/www/sp23/classes/11-recursive-data-types/recursion-and-iteration-review.html}{MIT}}'s page provides explicit examples on recursion.
+    \bibitem{induction} Wikipedia page on \href{https://en.wikipedia.org/wiki/Mathematical_induction}{Induction}.
+    \bibitem{clrs} \textit{Introduction to Algorithms} by Cormen, Leiserson, Rivest, and Stein (CLRS), Chapter 2: Loop Invariants.
+    \bibitem{adm} \textit{Algorithm Design Manual} by Steven Skiena, Section 1.7: Loop Invariants.
+    \bibitem{cmu} \href{https://www.cs.cmu.edu/~rwh/courses/cs151/loop-inv.pdf}{CMU Loop Invariants Lecture Notes}: A concise resource on using loop invariants to prove algorithm correctness.
+    \bibitem{loop} As per usual, the \textcolor{blue}{\href{https://en.wikipedia.org//wiki//Loop_invariant}{Wikipedia}} page provides a somewhat good starting point for diving into any topic of the mathematical nature.
+    % \bibitem{online} A good \textcolor{blue}{\href{https://en.wikipedia.org/wiki/Online_algorithm}{place}} to start reading about online and offline algorithms 
+
+    % \bibitem{stable} Goodrich, M. T., \& Tamassia, R. (2001). \textit{Algorithm Design and Foundations}. Chapter 4: Sorting, Sets, and Select (p. 242). 
+
+    % \bibitem{knuth1997art}
+    % Donald~E. Knuth.
+    % \newblock \emph{The Art of Computer Programming Volume 3 - Sorting and Searching}.
+    % \newblock Addison-Wesley Longman Publishing Co., Inc., 1997.
+    % \bibitem{ram} The \textcolor{blue}{\href{https://en.wikipedia.org/wiki/Random-access_machine}{RAM}} model of computation.
+
+    
+    % \bibitem{lamport1986latex}
+    % Leslie Lamport.
+    % \newblock \emph{LaTeX: A Document Preparation System}.
+    % \newblock Addison-Wesley, 1986.
+\end{thebibliography}
+
+
+\end{document}
