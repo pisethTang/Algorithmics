@@ -1,0 +1,588 @@
+\documentclass[a4paper]{article}
+
+% \usepackage[spanish]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{graphicx}
+% \usepackage[colorinlistoftodos]{todonotes}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning}
+\usepackage{listings}
+\usepackage{hyperref}
+\usepackage[most]{tcolorbox}  % Load the tcolorbox package
+\usepackage{multicol}
+
+\usepackage{xcolor}
+
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{backcolour},   
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{magenta},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,         
+    breaklines=true,                 
+    captionpos=b,                    
+    keepspaces=true,                 
+    numbers=left,                    
+    numbersep=5pt,                  
+    showspaces=false,                
+    showstringspaces=false,
+    showtabs=false,                  
+    tabsize=2
+}
+
+\lstset{style=mystyle}
+
+\title{An Introduction Classical Sorting Algorithms (Implementations and Analysis of running times)}
+
+\author{Piseth Tang}
+
+\date{August 30 2024}
+% \date{\today}
+
+\begin{document}
+\maketitle
+
+\section{Introduction}
+It is only right for us to start with the definition of our problem, in particular, the sorting problem which can be stated as follows: \\ 
+% Given an array $A$ of size $n$ whose elements belong to a totally ordered set, permute the element in such a way that the result yields the following relation: $A[0] \leq A[1] \leq ... \leq A[n-1].$ 
+
+\begin{tcolorbox}[colback=gray!10, colframe=gray!80!black, title=Sorting Problem Definition]
+    Given an array \(A\) of size \(n\) whose elements belong to a totally ordered set\footnote{A set is totally ordered if given any two distinct elements, it is always possible to establish which one of the two is larger than the other.}, permute the elements in such a way that the result yields the following relation: 
+    \[
+    A[0] \leq A[1] \leq \ldots \leq A[n-1].
+    \]
+\end{tcolorbox}
+It is noteworthy to add that the above statement is very general, due to the fact that a set is a very abstract mathematical object. Therefore, sorting an array of strings falls within the same class of problems of sorting an array of integers or other very complex data types, which could be created by programming constructs such as \textit{struct} or \textit{class}. Imagine sorting, not just an integer, but a pair of integers $(x,y)$. \\
+
+The sorting problems have vast applications (it usages in a library management system to sort millions of books according to some criteria, in our own computer's file management system and etc.) Not withstanding the fact that sorting is a frequent operation, it can be used as a subroutine to speed-up other algorithm, for instance in the case of Dichotomic (Binary) Searching algorithm (which we will see later).
+
+In this document, we will try to introduce the readers to the ideas behind each sorting algorithm and then perform best, worst and average \footnote{It should be noted that average analysis is generally very desirable but just like anything that is desirable, it is not a trivial matter to perform a rigorous and complete average case analysis as it would go well beyond the scope of this document (see \cite{CLRS1} for those who are interested)} case analyses on most of them. 
+
+
+\section{Intuition behind each algorithm}
+
+\subsection{Bubble Sort}
+\textbf{Example:} Consider a random array: \(A = [64, 25, 12, 22, 11, 90, 37]\)
+
+\textbf{Idea:} Bubble Sort repeatedly steps through the list, compares adjacent elements, and swaps them if they are in the wrong order. The pass through the list is repeated until no swaps are needed, which means the list is sorted.
+
+\textbf{Steps:}
+1. Compare the first two elements. If the first is greater than the second, swap them.
+2. Move to the next pair of adjacent elements and repeat.
+3. Continue until the end of the array. This completes one pass.
+4. Repeat the process for the remaining elements until the array is sorted.
+
+\textbf{Visualization:}
+\begin{center}
+\begin{tcolorbox}[colback=gray!10, colframe=gray!80!black, title=Bubble Sort Steps]
+\begin{multicols}{2}
+Initial Array: \[ [64, 25, 12, 22, 11, 90, 37] \]
+
+\textbf{Pass 1:}
+1. Compare 64 and 25, swap: \[ [25, 64, 12, 22, 11, 90, 37] \]
+2. Compare 64 and 12, swap: \[ [25, 12, 64, 22, 11, 90, 37] \]
+3. Compare 64 and 22, swap: \[ [25, 12, 22, 64, 11, 90, 37] \]
+4. Compare 64 and 11, swap: \[ [25, 12, 22, 11, 64, 90, 37] \]
+5. Compare 64 and 90: no swap. 
+6. Compare 90 and 37, swap: \[ [25, 12, 22, 11, 64, 37, 90] \]
+
+\textbf{Pass 2:}
+1. Compare 25 and 12, swap: \[ [12, 25, 22, 11, 64, 37, 90] \]
+2. Compare 25 and 22, swap: \[ [12, 22, 25, 11, 64, 37, 90] \]
+3. Compare 25 and 11, swap: \[ [12, 22, 11, 25, 64, 37, 90] \]
+4. Compare 25 and 64: no swap.
+5. Compare 64 and 37, swap: \[ [12, 22, 11, 25, 37, 64, 90] \]
+
+\textbf{Pass 3:}
+1. Compare 12 and 22: no swap.
+2. Compare 22 and 11, swap: \[ [12, 11, 22, 25, 37, 64, 90] \]
+3. Compare 22 and 25: no swap.
+4. Compare 25 and 37: no swap.
+5. Compare 37 and 64: no swap.
+
+\textbf{Pass 4:}
+1. Compare 12 and 11, swap: \[ [11, 12, 22, 25, 37, 64, 90] \]
+
+Sorted Array: \[ [11, 12, 22, 25, 37, 64, 90] \]
+\end{multicols}
+\end{tcolorbox}
+\end{center}
+
+\subsection{Selection Sort}
+
+\textbf{Example:} Consider the random array: \(A = [64, 25, 12, 22, 11, 90, 37]\)
+
+\textbf{Idea:} Selection Sort divides the array into a sorted and an unsorted region. It repeatedly selects the smallest (or largest) element from the unsorted region and moves it to the end of the sorted region.
+
+\textbf{Steps:}
+1. Start with the first element as the minimum.
+2. Compare it with the rest of the elements to find the smallest.
+3. Swap it with the first element.
+4. Repeat the process for the rest of the array.
+
+\textbf{Visualization:}
+\begin{center}
+\begin{tcolorbox}[colback=gray!10, colframe=gray!80!black, title=Selection Sort Steps]
+\begin{multicols}{2}
+Initial Array: \[ [64, 25, 12, 22, 11, 90, 37] \]
+
+1. Find minimum (11): \[ [11, 25, 12, 22, 64, 90, 37] \]
+2. Find minimum (12): \[ [11, 12, 25, 22, 64, 90, 37] \]
+3. Find minimum (22): \[ [11, 12, 22, 25, 64, 90, 37] \]
+4. Find minimum (25): \[ [11, 12, 22, 25, 64, 90, 37] \]
+5. Find minimum (37): \[ [11, 12, 22, 25, 37, 90, 64] \]
+6. Find minimum (64): \[ [11, 12, 22, 25, 37, 64, 90] \]
+7. End: \[ [11, 12, 22, 25, 37, 64, 90] \]
+\end{multicols}
+\end{tcolorbox}
+\end{center}
+
+
+\subsection{Insertion Sort}
+
+\textbf{Example:} Consider the same random array: \(A = [64, 25, 12, 22, 11, 90, 37]\)
+
+\textbf{Idea:} Insertion Sort builds the sorted array one element at a time by repeatedly taking the next element from the input and inserting it into the correct position in the sorted part.
+
+\textbf{Steps:}
+1. Start with the first element (consider it sorted).
+2. Take the next element and compare it with the sorted part.
+3. Shift the sorted elements if necessary and insert the current element.
+
+\textbf{Visualization:}
+\begin{center}
+\begin{tcolorbox}[colback=gray!10, colframe=gray!80!black, title=Insertion Sort Steps]
+\begin{multicols}{2}
+Initial Array: \[ [64, 25, 12, 22, 11, 90, 37] \]
+
+1. Current (25): \[ [25, 64, 12, 22, 11, 90, 37] \]
+2. Current (12): \[ [12, 25, 64, 22, 11, 90, 37] \]
+3. Current (22): \[ [12, 22, 25, 64, 11, 90, 37] \]
+4. Current (11): \[ [11, 12, 22, 25, 64, 90, 37] \]
+5. Current (90): \[ [11, 12, 22, 25, 64, 90, 37] \]
+6. Current (37): \[ [11, 12, 22, 25, 37, 64, 90] \]
+7. End: \[ [11, 12, 22, 25, 37, 64, 90] \]
+\end{multicols}
+\end{tcolorbox}
+\end{center}
+
+\subsection{Merge Sort}
+\textbf{Example:} Consider the same random array: \(A = [64, 25, 12, 22, 11, 90, 37]\)
+
+\textbf{Idea:} Merge Sort divides the array into halves, recursively sorts each half, and merges the sorted halves back together.
+
+\textbf{Steps:}
+1. Divide the array into two halves until each subarray contains one element.
+2. Merge the subarrays back together while sorting.
+
+\textbf{Visualization:}
+\begin{center}
+\begin{tcolorbox}[colback=gray!10, colframe=gray!80!black, title=Merge Sort Steps]
+\begin{multicols}{2}
+Initial Array: \[ [64, 25, 12, 22, 11, 90, 37] \]
+
+1. Split: \[ [64, 25, 12] \quad \text{and} \quad [22, 11, 90, 37] \]
+2. Split again: \[ [64] \quad [25] \quad [12] \quad [22] \quad [11] \quad [90] \quad [37] \]
+3. Merge: \[ [25, 64] \quad [11, 22, 90, 37] \]
+4. Merge: \[ [12, 25, 64] \quad [11, 22, 37, 90] \]
+5. Final Merge: \[ [11, 12, 22, 25, 37, 64, 90] \]
+\end{multicols}
+\end{tcolorbox}
+\end{center}
+
+
+
+\subsection{Quick Sort}
+\textbf{Example:} Consider the same random array: \(A = [64, 25, 12, 22, 11, 90, 37]\)
+
+\textbf{Idea:} Quick Sort selects a 'pivot' element from the array and partitions the other elements into two subarrays according to whether they are less than or greater than the pivot.
+
+\textbf{Steps:}
+1. Choose a pivot element.
+2. Partition the array into elements less than and greater than the pivot.
+3. Recursively apply the same steps to the subarrays.
+
+\textbf{Visualization:}
+\begin{center}
+\begin{tcolorbox}[colback=gray!10, colframe=gray!80!black, title=Quick Sort Steps]
+\begin{multicols}{2}
+Initial Array: \[ [64, 25, 12, 22, 11, 90, 37] \]
+
+1. Pivot (22): \[ [11, 12] \quad [22] \quad [64, 25, 90, 37] \]
+2. Sort left: \[ [11, 12] \]
+3. Sort right: \[ [25, 37, 64, 90] \]
+4. Final: \[ [11, 12, 22, 25, 37, 64, 90] \]
+\end{multicols}
+\end{tcolorbox}
+\end{center}
+\subsection{Shell sort}
+\textbf{Example:} Consider the same random array: \(A = [64, 25, 12, 22, 11, 90, 37]\)
+
+\textbf{Idea:} Shell Sort is an optimization of Insertion Sort that allows the exchange of items that are far apart. The idea is to arrange the list of elements so that, taking elements at regular intervals, we can sort the array more efficiently.
+
+\textbf{Steps:}
+1. Start with a large gap and reduce the gap gradually.
+2. For each gap, perform an insertion sort on the elements at that gap distance.
+
+\textbf{Visualization:}
+\begin{center}
+\begin{tcolorbox}[colback=gray!10, colframe=gray!80!black, title=Shell Sort Steps]
+\begin{multicols}{2}
+Initial Array: \[ [64, 25, 12, 22, 11, 90, 37] \]
+
+1. Gap 3: \[ [11, 25, 12, 22, 64, 90, 37] \]
+2. Gap 2: \[ [11, 12, 22, 25, 64, 90, 37] \]
+3. Final: \[ [11, 12, 22, 25, 37, 64, 90] \]
+\end{multicols}
+\end{tcolorbox}
+\end{center}
+
+
+\subsection{Stooge Sort}
+\textbf{Example:} Consider the same random array: \(A = [64, 25, 12, 22, 11, 90, 37]\)
+
+\textbf{Idea:} Stooge Sort is a recursive sorting algorithm. It is not efficient for large lists, but it serves as an interesting example of a naive sorting algorithm.
+
+\textbf{Steps:}
+1. If the first element is greater than the last, swap them.
+2. If there are three or more elements, recursively sort the first two-thirds and the last two-thirds of the list.
+
+\textbf{Visualization:}
+\begin{center}
+\begin{tcolorbox}[colback=gray!10, colframe=gray!80!black, title=Stooge Sort Steps]
+\begin{multicols}{2}
+Initial Array: \[ [64, 25, 12, 22, 11, 90, 37] \]
+
+1. Swap (64 and 11): \[ [11, 25, 12, 22, 64, 90, 37] \]
+2. Sort first two-thirds: \[ [11, 12, 22, 25, 64, 90, 37] \]
+3. Sort last two-thirds: \[ [11, 12, 22, 25, 37, 64, 90] \]
+4. Final: \[ [11, 12, 22, 25, 37, 64, 90] \]
+\end{multicols}
+\end{tcolorbox}
+\end{center}
+
+
+\subsection{Bogo Sort}
+\textbf{Example:} Consider the same random array: \(A = [64, 25, 12, 22, 11, 90, 37]\)
+
+\textbf{Idea:} Bogo Sort is a highly ineffective sorting algorithm based on generating random permutations of the input until it finds one that is sorted.
+
+\textbf{Steps:}
+1. Randomly shuffle the array.
+2. Check if the array is sorted.
+3. Repeat until sorted.
+
+\textbf{Visualization:}
+\begin{center}
+\begin{tcolorbox}[colback=gray!10, colframe=gray!80!black, title=Bogo Sort Steps]
+\begin{multicols}{2}
+Initial Array: \[ [64, 25, 12, 22, 11, 90, 37] \]
+
+1. Shuffle: \[ [11, 22, 64, 25, 12, 90, 37] \]
+2. Check sorted: Not sorted.
+3. Shuffle: \[ [64, 12, 25, 90, 22, 11, 37] \]
+4. Check sorted: Not sorted.
+5. Shuffle: \[ [11, 12, 22, 25, 37, 64, 90] \]
+6. Check sorted: Sorted!
+\end{multicols}
+\end{tcolorbox}
+\end{center}
+\subsection{Distribution Sorting Algorithms}
+
+\subsection{Counting Sort}
+\textbf{Example:} Consider the same random array: \(A = [64, 25, 12, 22, 11, 90, 37]\)
+
+\textbf{Idea:} Counting Sort is a non-comparison-based sorting algorithm that counts the occurrences of each unique value.
+
+\textbf{Steps:}
+1. Count each element's occurrence.
+2. Calculate the position of each element in the output array.
+3. Place elements in the correct position based on the count.
+
+\textbf{Visualization:}
+\begin{center}
+\begin{tcolorbox}[colback=gray!10, colframe=gray!80!black, title=Counting Sort Steps]
+\begin{multicols}{2}
+Initial Array: \[ [64, 25, 12, 22, 11, 90, 37] \]
+
+1. Count occurrences: 
+   \[ [11: 1, 12: 1, 22: 1, 25: 1, 37: 1, 64: 1, 90: 1] \]
+2. Position array: 
+   \[ [11, 12, 22, 25, 37, 64, 90] \]
+\end{multicols}
+\end{tcolorbox}
+\end{center}
+
+\subsection{Bucket sort}
+\textbf{Example:} Consider the same random array: \(A = [64, 25, 12, 22, 11, 90, 37]\)
+
+\textbf{Idea:} Bucket Sort distributes the elements into several buckets and then sorts these buckets individually.
+
+\textbf{Steps:}
+1. Create buckets for ranges of values.
+2. Sort each bucket (using another sorting algorithm).
+3. Concatenate the sorted buckets.
+
+\textbf{Visualization:}
+\begin{center}
+\begin{tcolorbox}[colback=gray!10, colframe=gray!80!black, title=Bucket Sort Steps]
+\begin{multicols}{2}
+Initial Array: \[ [64, 25, 12, 22, 11, 90, 37] \]
+
+1. Buckets: 
+   \[ 
+   B_1 = [11, 12] \quad B_2 = [22] \quad B_3 = [25] \quad B_4 = [37] \quad B_5 = [64] \quad B_6 = [90] 
+   \]
+2. Sort each bucket: 
+   \[ 
+   B_1 = [11, 12] \quad B_2 = [22] \quad B_3 = [25] \quad B_4 = [37] \quad B_5 = [64] \quad B_6 = [90] 
+   \]
+3. Concatenate: 
+   \[ [11, 12, 22, 25, 37, 64, 90] \]
+\end{multicols}
+\end{tcolorbox}
+\end{center}
+
+\subsection{Radix Sort}
+\textbf{Example:} Consider the same random array: \(A = [64, 25, 12, 22, 11, 90, 37]\)
+
+\textbf{Idea:} Radix Sort processes the digits of numbers in a positional manner.
+
+\textbf{Steps:}
+1. Sort the array based on the least significant digit.
+2. Then sort by the next significant digit and so on.
+
+\textbf{Visualization:}
+\begin{center}
+\begin{tcolorbox}[colback=gray!10, colframe=gray!80!black, title=Radix Sort Steps]
+\begin{multicols}{2}
+Initial Array: \[ [64, 25, 12, 22, 11, 90, 37] \]
+
+1. Sort by unit place: 
+   \[ [11, 12, 22, 25, 64, 37, 90] \]
+2. Sort by tens place: 
+   \[ [11, 12, 22, 25, 37, 64, 90] \]
+\end{multicols}
+\end{tcolorbox}
+\end{center}
+\section{Implementation with counting on the number of elementary operations}
+\subsection{Bubble Sort}
+\lstinputlisting[language=Python, caption=Python example]
+{bubble_sort.py}
+
+
+\subsection{Insertion Sort}
+% \lstinputlisting{insertsort.py}
+
+\lstinputlisting[language=Python, caption= Insertion Sort]{insertion_sort.py}
+
+\subsection{Merge Sort}
+\lstinputlisting[language=Python, caption= Mergesort (Not in-place)]{merge_sort.py}
+
+\subsection{Quick Sort}
+\lstinputlisting[language=Python, caption= Quick Sort (Not in-place)]{quick_sort.py}
+
+
+\subsection{Counting Sort}
+\lstinputlisting[language=Python, caption= Counting Sort (Not in-place)]{counting_sort.py}
+
+\subsection{Radix Sort}
+\lstinputlisting[language=Python, caption= Radix Sort (Not in-place)]{radix_sort.py}
+
+
+\section{Computing times in one place}
+We provided graphs to visualizing and confirm the asymptotic running times of each algorithm above. Just before the visualization process, an \textit{isSorted(A: list[int])} subroutine was called to verify that given a list $A$ of $N = len(A)$, checks that the sorted array satisfies the following relation: $A[i-1] < A[i] \forall i \in [1, n-1].$ That is, the resulting the array is in increasing order. And, thus, we have experimentally verified the correctness of each of the algorithm and can safely proceed to visualizing their asymptotic running times. 
+\vspace{1cm}
+
+\noindent
+Given a maximum size of array, call it $L \in \mathbb{N}$ and step-size, call it $s \in \mathbb{N}$ and the number of \textit{samples} or \textit{trials}, denoted by $t \in \mathbb{N}$, we generate a list of different sizes where each size differs by $s$, from one to another and then we ran each algorithm on each one of the sizes, for each one of the size, we ran it $t$ times, compute the average number of comparisons, moves (swaps and other elementary operations) and the average CPU time \textit{time.time()} function located inside the \textit{time} library \cite{clock}. And so we denote as follows:
+
+\noindent
+\begin{enumerate}
+    \item $f_1(x) := \text{the average processor's time taken to execute the algorithm over a given input x}$ 
+    \item $f_2(x) := \text{the average number of comparisons each algorithm makes on a given input }x$
+    \item $f_3(x) := \text{the average number of moves (swaps, returns) each algorithm makes on a given input size }x$
+\end{enumerate}
+
+
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.5\linewidth]{sorting_comparisons.png}
+    \caption{Average Times}
+    \label{fig:enter-label}
+\end{figure}
+
+\vspace{4cm}
+\noindent
+The fact that Quick-Sort() and Merge-Sort() curves are almost flat on every graph should not come as a surprise with their impressive $\Theta(n\log{n})$ average case complexity. We observe that in most cases, Insertion sort performs half as many comparisons as selection sort (this can be seen in the analysis of their worst-case running times above). It is also noteworthy that both insertion sorts and selections are clearly outmatched by their divide-and-conquer variants, however, they both are typically faster for small arrays (fewer than $20$ elements). Thus, an optimization in-practice for the divide and conquer procedures is to switch to either insertion sort or selection sort for "small enough" sub-arrays. This optimization technique has been honed to not only combine two or three algorithms but even more. For instance, have a look at hybrid, \textit{Timsort}, which is currently employed in the Python programming language.\cite{tim}
+
+\section{Characteristics of sorting algorithms}
+We have decided to placed this section last to not let the readers be bogged down with definitions that may obscure the whole purpose behind this document. As we have already examined the computing for the mentioned sorting algorithms, other criteria may determine the choice of the sorting algorithm \textbf{in practice.} The first is obviously space, especially if the array to be sorted has a very large size. In fact, the model of computation \textbf{R.A.M} (Random-Access Machine) \cite{ram} assumes that the data that each of our algorithm can process \textbf{fits} into the main/physical memory. However, again, in practice, this is not always the case where we have to move either some or all of the data, in this case - to be sorted, into the hard disk. Then, we will have to do all of the analyses above within the framework of a different model of computation. This, of course, goes beyond the scope of algorithms and data structures. The interested readers will have to find books and resources on \textit{Computer Architecture and Organization.} We will present three common characteristics when analyzing sorting algorithms and exhibit how they are relevant through some applications. The sections below are heavily based on my professors' book. \cite{jb_rb}
+
+
+
+\subsection{In-place}
+\begin{tcolorbox}[colback=gray!10, colframe=gray!80!black, title=Definition]
+    A sorting algorithm is said to be in-place if it uses $\Theta(1)$
+    memory. \cite{jb_rb}
+\end{tcolorbox}
+\noindent 
+In some cases, especially when we are not dealing with a set of data that is fixed in time, but rather with a dynamical database where new elements may be added on-the-go, it is more efficient to employ algorithms that do not have to restart the sorting process from zero after each insertion. This leads to the following definition.
+
+\subsection{Online}
+\begin{tcolorbox}[colback=gray!10, colframe=gray!80!black, title=Definition]
+    A sorting algorithm is said to be online if it can be executed as data drive without waiting for all the elements to be known. \cite{jb_rb}
+\end{tcolorbox}
+
+\noindent 
+An algorithm is online that will work if the elements to be sorted are provided one at a time, with the understanding that the algorithm must keep the element sorted as more elements are added. In contrast, offline algorithms must be given the whole problem data from the beginning, as they presume that they know all the elements in advance. [see \cite{online}] 
+
+
+\subsection{Stability}
+    \begin{tcolorbox}[colback=gray!10, colframe=gray!80!black, title=Definition]
+    A sorting algorithm is said to be stable if it preserves the relative order of equal elements. \cite{jb_rb}
+\end{tcolorbox}
+\noindent 
+The concept of stability does not make much of a sense for simple/primitive data since the sorting key is the value of the element itself. If an array of integers contains two or more repeated values, the order in which these repeated values appear in the final sorted array does not make a difference (at least from the naked eyes).
+
+\noindent 
+To illustrate the idea of stability in sorting, let us consider a list of records (or objects) that contain both a key (value) and an associated name. We will sort this list based on the key while maintaining the relative order of the names.
+
+\paragraph{Example Data}
+Let's take the following list of records, where each record consists of a tuple with an integer key and a name:
+
+\[
+\text{data} = \{ (3, "Alice"), (1, "Bob"), (2, "Charlie"), (3, "David"), (2, "Eve") \}
+\]
+
+\paragraph{Unstable Sort Example}
+Using an unstable sorting algorithm (like the default quicksort), sorting the data by the first element may yield a different relative order for equal keys:
+
+\begin{enumerate}
+    \item \textbf{Original Order}:
+    \begin{itemize}
+        \item (3, "Alice")
+        \item (1, "Bob")
+        \item (2, "Charlie")
+        \item (3, "David")
+        \item (2, "Eve")
+    \end{itemize}
+    
+    \item \textbf{Sorted Using Unstable Algorithm (Result)}:
+    \begin{itemize}
+        \item (1, "Bob")
+        \item (2, "Eve")  **(changed order for equal key)**
+        \item (2, "Charlie") 
+        \item (3, "David") **(changed order for equal key)**
+        \item (3, "Alice")
+    \end{itemize}
+\end{enumerate}
+
+In this example, the output shows that the relative order of "Eve" and "Charlie" as well as "David" and "Alice" has changed, demonstrating that the algorithm is unstable.
+
+\paragraph{Stable Sort Example}
+Using a stable sorting algorithm (like Merge Sort), sorting the same data will preserve the order of the names with equal keys:
+
+\begin{enumerate}
+    \item \textbf{Original Order}:
+    \begin{itemize}
+        \item (3, "Alice")
+        \item (1, "Bob")
+        \item (2, "Charlie")
+        \item (3, "David")
+        \item (2, "Eve")
+    \end{itemize}
+    
+    \item \textbf{Sorted Using Stable Algorithm (Result)}:
+    \begin{itemize}
+        \item (1, "Bob")
+        \item (2, "Charlie") **(order preserved)**
+        \item (2, "Eve") **(order preserved)**
+        \item (3, "Alice") **(order preserved)**
+        \item (3, "David") **(order preserved)**
+    \end{itemize}
+\end{enumerate}
+\noindent 
+In this sorted list, the order of "Charlie" and "Eve" is maintained, as well as the order of "Alice" and "David".This concept is particularly important in applications such as sorting databases or maintaining user preferences where the order of equal elements is significant.
+
+\section{Summary}
+We summarize each of the sorting algorithm listed above with their characteristics and computing resources into a compact table below:
+\begin{table}[h]
+    \centering
+    \begin{tabular}{|l|c|c|c|c|c|c|}
+        \hline
+        % \rowcolor{gray!30}
+        \textbf{Algorithm} & \textbf{Best Case} & \textbf{Average Case} & \textbf{Worst Case} & \textbf{Space} & \textbf{Stable} & \textbf{In-Place} \\ 
+        \hline
+        Bubble Sort & $O(n)$ & $O(n^2)$ & $O(n^2)$ & $O(1)$ & Yes & Yes \\ 
+        \hline
+        Selection Sort & $O(n^2)$ & $O(n^2)$ & $O(n^2)$ & $O(1)$ & No & Yes \\ 
+        \hline
+        Insertion Sort & $O(n)$ & $O(n^2)$ & $O(n^2)$ & $O(1)$ & Yes & Yes \\ 
+        \hline
+        Merge Sort & $O(n \log n)$ & $O(n \log n)$ & $O(n \log n)$ & $O(n)$ & Yes & No \\ 
+        \hline
+        Quick Sort & $O(n \log n)$ & $O(n \log n)$ & $O(n^2)$ & $O(\log n)$ & No & Yes \\ 
+        \hline
+        Shell Sort & $O(n \log n)$ & $O(n^{3/2})$ & $O(n^2)$ & $O(1)$ & No & Yes \\ 
+        \hline
+        Stooge Sort & $O(n^{2.709})$ & $O(n^{2.709})$ & $O(n^{2.709})$ & $O(1)$ & Yes & No \\ 
+        \hline
+        Bogo Sort & $O(n)$ & $O(\infty)$ & $O(\infty)$ & $O(n)$ & Yes & No \\ 
+        \hline
+        Counting Sort & $O(n + k)$ & $O(n + k)$ & $O(n + k)$ & $O(k)$ & Yes & No \\ 
+        \hline
+        Bucket Sort & $O(n)$ & $O(n + k)$ & $O(n^2)$ & $O(n)$ & Yes & No \\ 
+        \hline
+        Radix Sort & $O(nk)$ & $O(nk)$ & $O(nk)$ & $O(n + k)$ & Yes & No \\ 
+        \hline
+    \end{tabular}
+    \label{tab:sorting_algorithms}
+\end{table}
+
+
+
+\section{Concluding Remarks}
+
+In the next document, we will provide a proof on the lower bound of the number of comparisons (and thus their running time), $\Omega{(nlogn)}$, of comparison-based sorting algorithms and perform similar asymptotic analyses on distribution-based algorithms (such as Counting-Sort and Radix-Sort above) and even other honorable mentions (that I have heard of but never compiled into one place)! 
+\begin{thebibliography}{9}
+    \bibitem{CLRS1} Thomas H. Cormen, Charles E. Leiserson, Ronald L. Rivest, and Clifford Stein. \textit{Introduction to Algorithms}. 4th edition. MIT Press, 2022. Chapter 5: Probabilistic Algorithms.
+ 
+    \bibitem{online} A good \textcolor{blue}{\href{https://en.wikipedia.org/wiki/Online_algorithm}{place}} to start reading about online and offline algorithms 
+
+    \bibitem{stable} Goodrich, M. T., \& Tamassia, R. (2001). \textit{Algorithm Design and Foundations}. Chapter 4: Sorting, Sets, and Select (p. 242). 
+
+    \bibitem{knuth1997art}
+    Donald~E. Knuth.
+    \newblock \emph{The Art of Computer Programming Volume 3 - Sorting and Searching}.
+    \newblock Addison-Wesley Longman Publishing Co., Inc., 1997.
+    \bibitem{ram} The \textcolor{blue}{\href{https://en.wikipedia.org/wiki/Random-access_machine}{RAM}} model of computation.
+
+    \bibitem{jb_rb} Roberto Mantaci, Jean-Baptiste Yunès, Basics of Programming and Algorithms, Principles and Applications \textcolor{blue}{\href{https://www.amazon.com.au/dp/3031598008/ref=cbw_us_au_dp_ags?smid=A4XRJ8S0WXSO0}{book}}. 
+
+
+    \bibitem{clock} Roberto Mantaci, Jean-Baptiste Yunès, Basics of Programming and Algorithms, Principles and Applications. \textit{Page 128 Section 6.1.1 Wall Clock} \textcolor{blue}{\href{https://www.amazon.com.au/dp/3031598008/ref=cbw_us_au_dp_ags?smid=A4XRJ8S0WXSO0}{book}}. 
+
+    \bibitem{tim} \textcolor{blue}{\hyperlink{https://en.wikipedia.org/wiki/Timsort}{Wikipedia page}} and \textcolor{blue}{\hyperlink{https://arxiv.org/pdf/1805.08612}{the original paper}} on worse-case analysis of Timsort's running time (with proof).
+    
+    \bibitem{lamport1986latex}
+    Leslie Lamport.
+    \newblock \emph{LaTeX: A Document Preparation System}.
+    \newblock Addison-Wesley, 1986.
+
+
+
+\end{thebibliography}
+
+
+\end{document}

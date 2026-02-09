@@ -1,0 +1,40 @@
+def merge_with_metrics(l1, l2):
+    merged_list = []
+    i, j = 0, 0
+    comparisons, moves = 0, 0
+
+    while i < len(l1) and j < len(l2):
+        comparisons += 1
+        if l1[i] <= l2[j]:
+            merged_list.append(l1[i])
+            i += 1
+        else:
+            merged_list.append(l2[j])
+            j += 1
+        moves += 1
+
+    while i < len(l1):
+        merged_list.append(l1[i])
+        i += 1
+        moves += 1
+
+    while j < len(l2):
+        merged_list.append(l2[j])
+        j += 1
+        moves += 1
+
+    return merged_list, comparisons, moves
+
+def merge_sort_with_metrics(lst):
+    if len(lst) <= 1:
+        return lst, 0, 0
+
+    mid = len(lst) // 2
+    left_half, comp_left, moves_left = merge_sort_with_metrics(lst[:mid])
+    right_half, comp_right, moves_right = merge_sort_with_metrics(lst[mid:])
+
+    merged_list, comp_merge, moves_merge = merge_with_metrics(left_half, right_half)
+    total_comparisons = comp_left + comp_right + comp_merge
+    total_moves = moves_left + moves_right + moves_merge
+
+    return merged_list, total_comparisons, total_moves
